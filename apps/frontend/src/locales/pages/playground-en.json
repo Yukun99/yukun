@@ -1,5 +1,6 @@
 {
   "empty": "Drag a component here",
+  "delete": "Drag component here to delete",
   "section": "Section",
   "button": "Button"
 }

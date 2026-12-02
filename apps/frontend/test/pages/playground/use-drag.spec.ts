@@ -2,18 +2,21 @@ import useDrag from '@/pages/playground/use-drag';
 import { act, renderHook } from '@testing-library/react';
 import { type PointerEvent } from 'react';
 
-const panel = {
+const box = (left: number, right: number) => ({
   current: {
     getBoundingClientRect: () => ({
-      left: 0,
+      left,
       top: 0,
-      right: 400,
+      right,
       bottom: 300,
-      width: 400,
+      width: right - left,
       height: 300,
     }),
   } as HTMLElement,
-};
+});
+
+const panel = box(0, 400);
+const bin = box(500, 700);
 
 const fire = (type: string, x: number, y: number, pointerId = 1) =>
   act(() => {
@@ -22,7 +25,9 @@ const fire = (type: string, x: number, y: number, pointerId = 1) =>
 
 const setup = (button = 0) => {
   const onDrop = vi.fn();
-  const hook = renderHook(() => useDrag(panel, onDrop));
+  const onMove = vi.fn();
+  const onDelete = vi.fn();
+  const hook = renderHook(() => useDrag({ panel, bin }, { onDrop, onMove, onDelete }));
   act(() =>
     hook.result.current.start('button', {
       clientX: 5,
@@ -31,7 +36,20 @@ const setup = (button = 0) => {
       pointerId: 1,
     } as PointerEvent),
   );
-  return { onDrop, hook };
+  return { onDrop, onMove, onDelete, hook };
+};
+
+const setupExisting = () => {
+  const handlers = setup(2);
+  const target = { getBoundingClientRect: () => ({ left: 150, top: 100, width: 100, height: 100 }) };
+  act(() =>
+    handlers.hook.result.current.start(
+      'button',
+      { clientX: 160, clientY: 110, button: 0, pointerId: 1, currentTarget: target } as never,
+      7,
+    ),
+  );
+  return handlers;
 };
 
 describe('useDrag', () => {
@@ -98,5 +116,50 @@ describe('useDrag', () => {
     hook.unmount();
     fire('pointerup', 200, 150);
     expect(onDrop).not.toHaveBeenCalled();
+  });
+
+  it('should flag when the pointer is over the bin', () => {
+    const { hook } = setup();
+    expect(hook.result.current.drag?.over).toBe(false);
+    fire('pointermove', 600, 100);
+    expect(hook.result.current.drag?.over).toBe(true);
+  });
+
+  it('should discard a new item released over the bin', () => {
+    const { onDrop, onDelete, hook } = setup();
+    fire('pointerup', 600, 100);
+    expect(onDrop).not.toHaveBeenCalled();
+    expect(onDelete).not.toHaveBeenCalled();
+    expect(hook.result.current.drag).toBeNull();
+  });
+
+  it('should keep the grab offset when moving an existing item', () => {
+    const { onDrop, onMove, hook } = setupExisting();
+    expect(hook.result.current.drag).toMatchObject({ id: 7, x: 200, y: 150 });
+    fire('pointermove', 100, 100);
+    expect(hook.result.current.drag).toMatchObject({ x: 140, y: 140 });
+    fire('pointerup', 160, 110);
+    expect(onDrop).not.toHaveBeenCalled();
+    expect(onMove).toHaveBeenCalledWith(7, { x: 0.5, y: 0.5 });
+  });
+
+  it('should delete an existing item released over the bin', () => {
+    const { onDelete, onMove, hook } = setupExisting();
+    fire('pointermove', 600, 100);
+    expect(hook.result.current.drag?.over).toBe(true);
+    fire('pointerup', 600, 100);
+    expect(onDelete).toHaveBeenCalledWith(7);
+    expect(onMove).not.toHaveBeenCalled();
+  });
+
+  it('should leave an existing item alone when released elsewhere or cancelled', () => {
+    const { onDelete, onMove } = setupExisting();
+    fire('pointerup', 450, 100);
+    expect(onDelete).not.toHaveBeenCalled();
+    expect(onMove).not.toHaveBeenCalled();
+    const again = setupExisting();
+    fire('pointercancel', 600, 100);
+    expect(again.onDelete).not.toHaveBeenCalled();
+    expect(again.onMove).not.toHaveBeenCalled();
   });
 });

@@ -73,3 +73,9 @@ export const place = (point: { x: number; y: number }, rect: Rect, size: Size) =
     y: freeHeight > 0 ? clamp(top / freeHeight) : 0,
   };
 };
+
+export const inside = (point: { x: number; y: number }, rect: Rect) =>
+  point.x >= rect.left &&
+  point.x <= rect.left + rect.width &&
+  point.y >= rect.top &&
+  point.y <= rect.top + rect.height;

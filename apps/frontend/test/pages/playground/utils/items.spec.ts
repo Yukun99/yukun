@@ -1,4 +1,4 @@
-import { edgesOf, inset, NO_EDGES, place, ringOf, sizeOf } from '@/pages/playground/utils/items';
+import { edgesOf, inset, inside, NO_EDGES, place, ringOf, sizeOf } from '@/pages/playground/utils/items';
 
 const rect = { left: 100, top: 50, width: 400, height: 300 };
 const size = { width: 100, height: 100 };
@@ -60,5 +60,17 @@ describe('sizeOf', () => {
   it('should size a button with its margin', () => {
     expect(sizeOf('button', rect, false, 16)).toEqual({ width: 91, height: 91 });
     expect(sizeOf('button', rect, true, 8)).toEqual({ width: 87, height: 87 });
+  });
+});
+
+describe('inside', () => {
+  it('should include the edges of the rect', () => {
+    expect(inside({ x: 100, y: 50 }, rect)).toBe(true);
+    expect(inside({ x: 500, y: 350 }, rect)).toBe(true);
+  });
+
+  it('should reject points outside the rect', () => {
+    expect(inside({ x: 99, y: 200 }, rect)).toBe(false);
+    expect(inside({ x: 300, y: 351 }, rect)).toBe(false);
   });
 });
