@@ -47,6 +47,11 @@ describe('Section', () => {
     expect(clear).not.toContain('linear-gradient');
   });
 
+  it('should round its corners unless sharp', () => {
+    expect(cssOf(sectionOf(render(<Section />).container))).toContain('border-radius');
+    expect(cssOf(sectionOf(render(<Section sharp />).container))).not.toContain('border-radius');
+  });
+
   it('should merge sx over the defaults', () => {
     const { container } = render(<Section sx={{ margin: '3px' }} />);
     expect(getComputedStyle(sectionOf(container)).margin).toBe('3px');

@@ -7,6 +7,7 @@ const Resume = lazy(() => import('@/pages/resume/resume'));
 const Catalog = lazy(() => import('@/pages/catalog/catalog'));
 const Ideas = lazy(() => import('@/pages/ideas/ideas'));
 const ThreeD = lazy(() => import('@/pages/3d/3d'));
+const Playground = lazy(() => import('@/pages/playground/playground'));
 
 const ELEMENTS: Record<PagePath, ReactNode> = {
   '/': <Home />,
@@ -14,6 +15,7 @@ const ELEMENTS: Record<PagePath, ReactNode> = {
   '/catalog': <Catalog />,
   '/ideas': <Ideas />,
   '/3d': <ThreeD />,
+  '/playground': <Playground />,
 };
 
 const Routes: RouteObject[] = PAGES.map(({ path }) => ({ path, element: ELEMENTS[path] }));

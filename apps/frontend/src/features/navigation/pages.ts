@@ -1,3 +1,4 @@
+import Construction from '@mui/icons-material/Construction';
 import Description from '@mui/icons-material/Description';
 import Home from '@mui/icons-material/Home';
 import Lightbulb from '@mui/icons-material/Lightbulb';
@@ -10,6 +11,7 @@ export const PAGES = [
   { path: '/catalog', icon: Widgets },
   { path: '/ideas', icon: Lightbulb },
   { path: '/3d', icon: ViewInAr },
+  { path: '/playground', icon: Construction },
 ] as const;
 
 export type PagePath = (typeof PAGES)[number]['path'];

@@ -7,6 +7,8 @@ import homeEn from '@/locales/pages/home-en.json';
 import homeZh from '@/locales/pages/home-zh.json';
 import ideasEn from '@/locales/pages/ideas-en.json';
 import ideasZh from '@/locales/pages/ideas-zh.json';
+import playgroundEn from '@/locales/pages/playground-en.json';
+import playgroundZh from '@/locales/pages/playground-zh.json';
 import resumeEn from '@/locales/pages/resume-en.json';
 import resumeZh from '@/locales/pages/resume-zh.json';
 import zh from '@/locales/zh.json';
@@ -19,8 +21,8 @@ i18n
   .use(initReactI18next)
   .init({
     resources: {
-      en: { translation: en, home: homeEn, resume: resumeEn, catalog: catalogEn, ideas: ideasEn, '3d': threeDEn },
-      zh: { translation: zh, home: homeZh, resume: resumeZh, catalog: catalogZh, ideas: ideasZh, '3d': threeDZh },
+      en: { translation: en, home: homeEn, resume: resumeEn, catalog: catalogEn, ideas: ideasEn, '3d': threeDEn, playground: playgroundEn },
+      zh: { translation: zh, home: homeZh, resume: resumeZh, catalog: catalogZh, ideas: ideasZh, '3d': threeDZh, playground: playgroundZh },
     },
     fallbackLng: 'en',
     fallbackNS: 'translation',

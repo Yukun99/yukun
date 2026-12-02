@@ -30,6 +30,7 @@ export type SectionStyleProps = {
   sx?: SystemStyleObject<Theme>;
   variant?: SectionVariant;
   centered?: boolean;
+  sharp?: boolean;
   noMargin?: boolean;
   noPadding?: boolean;
   reveal?: RevealTrigger;
@@ -50,6 +51,7 @@ const Section = ({
   sx,
   variant = 'frosted',
   centered,
+  sharp,
   noMargin,
   noPadding,
   reveal = false,
@@ -74,7 +76,7 @@ const Section = ({
         margin: noMargin ? undefined : `${margin}px`,
         border: '1px solid',
         borderColor: 'divider',
-        borderRadius: `${padding}px`,
+        borderRadius: sharp ? undefined : `${padding}px`,
         boxShadow: (theme) => theme.shadows[16],
         backdropFilter: variant === 'frosted' ? BLUR : undefined,
         WebkitBackdropFilter: variant === 'frosted' ? BLUR : undefined,

@@ -9,7 +9,7 @@
     "github": "https://github.com/yukun99",
     "website": "https://yukunxu.com"
   },
-  "routeNames": { "/": "Home", "/resume": "Resume", "/catalog": "Catalog", "/ideas": "Ideas", "/3d": "3D" },
+  "routeNames": { "/": "Home", "/resume": "Resume", "/catalog": "Catalog", "/ideas": "Ideas", "/3d": "3D", "/playground": "Playground" },
   "rotate": "Please turn your device sideways",
   "theme": { "dark": "Dark Mode", "light": "Light Mode" },
   "footer": {

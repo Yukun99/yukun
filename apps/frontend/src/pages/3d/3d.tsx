@@ -33,7 +33,7 @@ const ThreeD = () => {
   return (
     <Page>
       <Box sx={{ display: 'flex', height: height - margin * 2 }}>
-        <Section noMargin noPadding sx={{ flex: 1, minWidth: 0, height: '100%' }}>
+        <Section noPadding sx={{ flex: 1, minWidth: 0 }}>
           {selected !== null && (
             <Box sx={{ width: '100%', height: '100%' }}>
               <ModelViewer
@@ -53,15 +53,7 @@ const ThreeD = () => {
             </Box>
           )}
         </Section>
-        <Section
-          noMargin
-          sx={{
-            width: isMobile ? 180 : '20%',
-            flexShrink: 0,
-            marginLeft: `${margin}px`,
-            height: '100%',
-          }}
-        >
+        <Section sx={{ width: isMobile ? 180 : '20%', flexShrink: 0 }}>
           <ModelList
             models={models}
             selected={selected}
