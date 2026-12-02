@@ -6,37 +6,38 @@ import Page from '@/pages/page';
 import Bin from '@/pages/playground/components/bin';
 import CatalogList from '@/pages/playground/components/catalog-list';
 import DragGhost from '@/pages/playground/components/drag-ghost';
+import ErrorPanel from '@/pages/playground/components/error-panel';
 import Panel from '@/pages/playground/components/panel';
 import useDrag from '@/pages/playground/use-drag';
-import { type Item, NO_EDGES } from '@/pages/playground/utils/items';
+import usePageSize from '@/pages/playground/use-page-size';
+import { buttonBox, type Item } from '@/pages/playground/utils/items';
+import { type Ctx, normalize, NO_CAUSES } from '@/pages/playground/utils/layout';
 import Box from '@mui/material/Box';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 const Playground = () => {
   const isMobile = useIsMobile();
-  const { margin } = useSpacing();
+  const { margin, padding } = useSpacing();
   const { height } = useViewportSize();
   const panel = useRef<HTMLDivElement>(null);
   const bin = useRef<HTMLDivElement>(null);
-  const next = useRef(0);
-  const [items, setItems] = useState<Item[]>([]);
-  const onDrop = useCallback(
-    (item: Omit<Item, 'id'>) => setItems((current) => [...current, { ...item, id: next.current++ }]),
-    [],
-  );
-  const onMove = useCallback(
-    (id: number, pos: { x: number; y: number }) =>
-      setItems((current) => {
-        const item = current.find((it) => it.id === id);
-        return item ? [...current.filter((it) => it.id !== id), { ...item, ...pos }] : current;
-      }),
-    [],
-  );
-  const onDelete = useCallback(
-    (id: number) => setItems((current) => current.filter((it) => it.id !== id)),
-    [],
-  );
-  const { drag, start } = useDrag({ panel, bin }, { onDrop, onMove, onDelete });
+  const [raw, setRaw] = useState<Item[]>([]);
+  const [fails, setFails] = useState(0);
+  const page = usePageSize(panel, margin);
+  const box = buttonBox(isMobile);
+  const ctx = useMemo<Ctx>(() => ({ page, margin, padding, box }), [page, margin, padding, box]);
+  const items = useMemo(() => normalize(ctx, raw), [ctx, raw]);
+
+  useEffect(() => {
+    if (items !== raw) setRaw(items);
+  }, [items, raw]);
+
+  const onFail = useCallback(() => setFails((n) => n + 1), []);
+  const handlers = useMemo(() => ({ onCommit: setRaw, onFail }), [onFail]);
+  const { drag, start } = useDrag({ panel, bin }, items, handlers);
+  const hidden = drag
+    ? [...(drag.id === undefined ? [] : [drag.id]), ...drag.kids.map((k) => k.id)]
+    : [];
 
   return (
     <Page>
@@ -45,10 +46,10 @@ const Playground = () => {
           <Panel
             items={items}
             active={drag !== null}
-            edges={drag?.edges ?? NO_EDGES}
+            causes={drag?.causes ?? NO_CAUSES}
             panelRef={panel}
             onStart={start}
-            dragging={drag?.id}
+            hidden={hidden}
           />
         </Section>
         <Box
@@ -67,6 +68,7 @@ const Playground = () => {
         </Box>
       </Box>
       {drag && <DragGhost drag={drag} />}
+      <ErrorPanel trigger={fails} />
     </Page>
   );
 };

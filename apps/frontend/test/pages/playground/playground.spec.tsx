@@ -49,8 +49,8 @@ const grabItem = (x: number, y: number, index = 0) =>
     pointerId: 1,
   });
 
-const dragTo = (x: number, y: number) => {
-  fireEvent.pointerDown(screen.getByText('Button'), { clientX: 900, clientY: 10, pointerId: 1 });
+const dragTo = (x: number, y: number, label = 'Button') => {
+  fireEvent.pointerDown(screen.getByText(label), { clientX: 900, clientY: 10, pointerId: 1 });
   release(x, y);
 };
 
@@ -58,12 +58,14 @@ const addButton = () => dragTo(400, 300);
 
 describe('Playground', () => {
   beforeEach(() => {
+    vi.useFakeTimers();
     vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
       return rectOf(this);
     });
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     vi.restoreAllMocks();
   });
 
@@ -156,5 +158,40 @@ describe('Playground', () => {
     release(900, 300);
     expect(wrappers()).toHaveLength(0);
     expect(screen.getByText('Drag a component here')).toBeTruthy();
+  });
+
+  it('should drop a section that renders at its own size', () => {
+    render(<Playground />);
+    dragTo(400, 300, 'Section');
+    expect(screen.getAllByTestId('section')).toHaveLength(1);
+    expect(screen.queryByText('Drag a component here')).toBeNull();
+  });
+
+  it('should attach a button dropped on a section', () => {
+    render(<Playground />);
+    dragTo(400, 300, 'Section');
+    addButton();
+    expect(getComputedStyle(wrappers()[0]).left).not.toContain('(100%');
+  });
+
+  it('should draw the ghost at the landing rect while over the panel', () => {
+    render(<Playground />);
+    fireEvent.pointerDown(screen.getByText('Button'), { clientX: 900, clientY: 100, pointerId: 1 });
+    fire('pointermove', 5, 5);
+    const ghost = screen.getByTestId('drag-ghost');
+    expect(getComputedStyle(ghost).left).toBe('16px');
+    expect(getComputedStyle(ghost).top).toBe('16px');
+  });
+
+  it('should show the error panel when a drop finds no space', () => {
+    render(<Playground />);
+    expect(screen.queryByRole('alert')).toBeNull();
+    for (let i = 0; i < 20 && !screen.queryByRole('alert'); i++) {
+      dragTo(400, 300, 'Section');
+      act(() => {
+        vi.advanceTimersByTime(10);
+      });
+    }
+    expect(screen.getByText('Space is already fully occupied!')).toBeTruthy();
   });
 });
